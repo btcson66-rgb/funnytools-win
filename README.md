@@ -65,13 +65,16 @@ FastAPI/Uvicorn service and download the converted result:
 `seo-indexing.yml` are frontend-only; `conversion-api-smoke.yml` probes production that is already
 running. Merging a change under `backend/` does **not** put it online.
 
-The conversion API runs as an owner-operated Docker container with its own lifecycle:
+The conversion API runs on Google Cloud Run (since 2026-12-10; previously a Docker container on the
+owner's Windows host behind a Cloudflare Tunnel) with its own lifecycle:
 
-- A single container, `funnytools-conversion-api`, built and replaced manually from this repository.
-- It binds to loopback only and is published to the internet through a Cloudflare Named Tunnel,
-  so `api.funnytools.win` resolves to that container rather than to any hosting provider.
-- Because the container is manually deployed, the running code can lag `main` indefinitely.
-  `GET /health` returns `version` and `revision` (the git SHA passed in at build time) precisely so
+- A single Cloud Run service, `funnytools-conversion-api` (project `fable-gsc-ops-20260813`, region
+  `asia-east1`), deployed manually with `gcloud run deploy --source backend`.
+- `api.funnytools.win` is a Cloud Run domain mapping (Cloudflare DNS-only CNAME to
+  `ghs.googlehosted.com`). Cloud Run serves it over end-to-end HTTP/2 via hypercorn, which is required
+  for uploads above Cloud Run's 32 MiB HTTP/1 request limit.
+- Because the service is manually deployed, the running code can lag `main` indefinitely.
+  `GET /health` returns `version` and `revision` (the git SHA passed in at deploy time) precisely so
   the deployed revision can be checked from outside.
 - `backend/BACKEND_DEPLOY_RUNBOOK.md` is the deploy/verify/rollback procedure. Follow it rather than
   improvising, and never describe a backend fix as live until its verification steps have passed.

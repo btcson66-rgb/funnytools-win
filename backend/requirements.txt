@@ -10,3 +10,4 @@ numpy==2.3.5
 python-docx==1.2.0
 openpyxl==3.1.5
 ezdxf==1.4.4
+hypercorn==0.18.0
