@@ -35,9 +35,21 @@ const hc = config.healthCheck ?? {};
 const sites = normalizeSites(config);
 const issues = [];
 
+// Sites marked `"healthMonitor": false` in config/company.json are retired from
+// monitoring (e.g. familyboard.win was repurposed on 2026-12-10). Their domains
+// are also used to drop AdSense issues that would otherwise still surface.
+const unmonitoredDomains = new Set(
+  (Array.isArray(config.sites) ? config.sites : [])
+    .filter((site) => site.healthMonitor === false)
+    .map((site) => {
+      try { return new URL(String(site.baseUrl ?? site.domain)).hostname.replace(/^www\./, ''); } catch { return null; }
+    })
+    .filter(Boolean),
+);
+
 function normalizeSites(rawConfig) {
   if (Array.isArray(rawConfig.sites) && rawConfig.sites.length > 0) {
-    return rawConfig.sites.map((site) => ({
+    return rawConfig.sites.filter((site) => site.healthMonitor !== false).map((site) => ({
       ...site,
       baseUrl: String(site.baseUrl ?? site.domain ?? '').replace(/\/+$/, ''),
       githubRepo: site.githubRepo ? String(site.githubRepo) : null,
@@ -1179,7 +1191,7 @@ function writeReports(snapshot, diff) {
     '',
     `## ${snapshot.sites.length}站摘要`,
     '',
-    `- 監測站點：${snapshot.sites.length}（含 FamilyBoard）`,
+    `- 監測站點：${snapshot.sites.length}`,
     '',
   ];
   for (const site of snapshot.sites) {
@@ -1381,7 +1393,15 @@ function checkAdsense() {
   }
   const siteFor = (domain) => byDomain.get(String(domain ?? '').replace(/^www\./, '')) ?? { id: domain || 'adsense' };
 
+  const isUnmonitored = (domain) => {
+    const raw = String(domain ?? '');
+    let host = raw;
+    try { host = new URL(raw).hostname; } catch { /* already a bare domain */ }
+    return unmonitoredDomains.has(host.replace(/^www\./, ''));
+  };
+
   for (const issue of status.policyIssues ?? []) {
+    if (isUnmonitored(issue.site ?? issue.uri)) continue;
     const topics = (issue.policyTopics ?? []).map((t) => t.topic ?? t.type).filter(Boolean).join('、');
     addIssue(siteFor(issue.site ?? issue.uri), 'critical', 'adsense-policy',
       `AdSense 政策問題（${issue.action ?? '未指明處置'}）${issue.uri ? ` 於 ${issue.uri}` : ''}${topics ? `：${topics}` : ''}`);
@@ -1396,6 +1416,7 @@ function checkAdsense() {
   }
 
   for (const site of status.sites ?? []) {
+    if (isUnmonitored(site.domain)) continue;
     if (site.state === 'NEEDS_ATTENTION') {
       addIssue(siteFor(site.domain), 'warning', 'adsense-site-state',
         `AdSense 網站狀態為 NEEDS_ATTENTION：${site.domain}`);

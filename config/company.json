@@ -128,6 +128,8 @@
     {
       "id": "familyboard",
       "name": "FamilyBoard",
+      "healthMonitor": false,
+      "healthMonitorNote": "2026-12-10 老闆指示：familyboard.win 網域已挪作他用，停止健檢與 Discord 警報；恢復時刪掉這兩行即可",
       "baseUrl": "https://familyboard.win",
       "githubRepo": "btcson66-rgb/familyboard",
       "deployment": {

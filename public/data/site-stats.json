@@ -1,10 +1,10 @@
 {
-  "generated": "2026-10-28",
+  "generated": "2026-12-10",
   "sites": {
     "funnytools.win": {
-      "pageviews": 17553,
-      "users": 6291,
-      "asOf": "2026-10-28",
+      "pageviews": 17756,
+      "users": 6318,
+      "asOf": "2026-12-10",
       "composition": {
         "legacy": {
           "pageviews": 7742,
@@ -14,23 +14,23 @@
           "note": "舊資源最後實測值；資源隨 btcson66 鎖死無法再查。2026-08-06~08-15 未計入，故本站累積為低估。"
         },
         "current": {
-          "pageviews": 9811,
-          "users": 3439,
+          "pageviews": 10014,
+          "users": 3466,
           "property": "550070457"
         },
         "caveat": "pageviews 為兩段實測相加；users 無法跨資源去重，可能重複計算同一人，屬上限值。"
       }
     },
     "roomfeng.win": {
-      "pageviews": 6112,
-      "users": 839,
-      "asOf": "2026-10-28",
+      "pageviews": 6578,
+      "users": 1122,
+      "asOf": "2026-12-10",
       "property": "543532668"
     },
     "worthcalc.win": {
-      "pageviews": 668,
-      "users": 450,
-      "asOf": "2026-10-28",
+      "pageviews": 1329,
+      "users": 1095,
+      "asOf": "2026-12-10",
       "property": "544103362"
     }
   }
