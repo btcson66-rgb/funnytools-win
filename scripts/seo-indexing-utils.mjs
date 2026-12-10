@@ -44,7 +44,10 @@ export const eduGrowthReleasePath = join(rootDir, 'src', 'config', 'edu-growth-r
 // Version 10 (2026-10-17) drops inline <style> blocks from the hash; version 11 also drops the date-derived
 // "newest tool" badge. See stableRenderedHtml. Existing dates carry forward through the migration path, so a
 // bump itself changes no lastmod.
-export const sitemapContentHashVersion = 12;
+// Version 13 (2026-12-10) drops the Google Funding Choices CSP host and makes
+// the affiliate-shelf / </article> boundary whitespace position-independent,
+// after the 2026-11-10 consent CSP + shelf move re-dated all 18 URLs.
+export const sitemapContentHashVersion = 13;
 export const eduGrowthRelease = readJson(eduGrowthReleasePath, { candidates: [] }) ?? { candidates: [] };
 export const indexingConfig = readJson(indexingConfigPath, { EN_NOINDEX: false }) ?? { EN_NOINDEX: false };
 export const enNoindex = indexingConfig.EN_NOINDEX === true;
@@ -550,15 +553,21 @@ export function stableRenderedHtml(page) {
   html = html
     .replaceAll(' https://m.media-amazon.com', '')
     .replaceAll(' https://images-na.ssl-images-amazon.com', '')
-    .replaceAll(' https://images.amazon.com', '');
+    .replaceAll(' https://images.amazon.com', '')
+    // Google Funding Choices (consent message) joined the shared CSP on
+    // 2026-11-10; like the Amazon hosts it is layout chrome, not page content.
+    .replaceAll(' https://fundingchoicesmessages.google.com', '');
 
   // The shelf is optional support UI. Its hidden server shell, emitted
   // runtime script, and component CSS are not the page's primary content and
   // therefore must not drive sitemap lastmod. Keep the normalization scoped to
   // the explicit affiliate markers so visible prose and ordinary layout stay
   // hashable.
+  // Swallow the leading whitespace too: otherwise moving the shelf to another
+  // slot (2026-11-10, after FAQ/sources) leaves a double space where it used to
+  // be and re-dates every tool page.
   html = html.replace(
-    /<section\b[^>]*data-affiliate-shelf[^>]*>[\s\S]*?<\/section>/gi,
+    /\s*<section\b[^>]*data-affiliate-shelf[^>]*>[\s\S]*?<\/section>/gi,
     '',
   );
   html = html.replace(
@@ -593,6 +602,7 @@ export function stableRenderedHtml(page) {
   // before the main closing tag. This boundary whitespace is layout chrome,
   // not reader-facing content, so keep it stable for every page variant.
   html = html.replace(/\s+<\/main>/gi, ' </main>');
+  html = html.replace(/\s+<\/article>/gi, ' </article>');
   html = html.replace(/\n{2,}:root\{/gi, '\n:root{');
 
   return html;

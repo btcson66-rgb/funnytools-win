@@ -1,92 +1,92 @@
 {
   "https://funnytools.win/": {
     "hash": "bc8f1e29d02cf4921a9a0644378262844f536f516507bb0cb2040ecdc80e0822",
-    "hashVersion": 12,
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/about/": {
     "hash": "960898fd7e69f300640e2140840cef7c38bd041b6ab63ea2885eb54054ce4d55",
-    "hashVersion": 12,
+    "hashVersion": 13,
     "lastmod": "2026-10-17"
   },
   "https://funnytools.win/contact/": {
     "hash": "3fd8a18aedea18d3f74dbcd6907e654cec26d1465d96b42b425d0817a0cdffbb",
-    "hashVersion": 12,
+    "hashVersion": 13,
     "lastmod": "2026-10-15"
   },
   "https://funnytools.win/disclaimer/": {
     "hash": "d3c6283328b8dfa8908efadf934dfb30f115d13fb91b3575c14cfa172b201f74",
-    "hashVersion": 12,
+    "hashVersion": 13,
     "lastmod": "2026-10-15"
   },
   "https://funnytools.win/education-statistics/": {
     "hash": "52d517b874bc50987f1b7782d1ac9673043b8f94480aca68061fc5e6e596ea2e",
-    "hashVersion": 12,
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/privacy/": {
     "hash": "84bafb50c04ff2b6cf9250497ecb85e9b2b5ba5b59956455c8da102d327a8cdc",
-    "hashVersion": 12,
+    "hashVersion": 13,
     "lastmod": "2026-10-15"
   },
   "https://funnytools.win/support/": {
     "hash": "9c79ae2a3610793446ab16c64e97bf78f2714a6397e732ff4675ec3beef2d237",
-    "hashVersion": 12,
+    "hashVersion": 13,
     "lastmod": "2026-10-15"
   },
   "https://funnytools.win/terms/": {
     "hash": "61ef43f6ea6673838634988fc658139b065b638fd6a3cd993ceaaf5ea52c1db5",
-    "hashVersion": 12,
+    "hashVersion": 13,
     "lastmod": "2026-10-15"
   },
   "https://funnytools.win/tools/class-rank-percentile-calculator/": {
-    "hash": "dceaa71154faf1a25bdc163ce25b788024fc92c43a68c03085656cbeb1c4030d",
-    "hashVersion": 12,
+    "hash": "e8bcf8e1e4442698b6477380b607dba7741b5d61bce9efac504c342c95fbe821",
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/tools/grade-average/": {
-    "hash": "be0fbdfd6dcb6497b08ece159ed9c2dd42f4ae4296354a489de00127837bf22f",
-    "hashVersion": 12,
+    "hash": "2ab2b6924f8b8ffe87e20a80b8b62d471705645995a67aad70cd1dc02c00e9cd",
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/tools/independent-samples-t-test-calculator/": {
-    "hash": "f60a864f963219ac54f9d23acfe8c6a4012cc3a87341aee003dce7b2f94a4da3",
-    "hashVersion": 12,
+    "hash": "db7dbf21be14444d1f9ab01d93c08f40e94d1376790e907a65af07df594bfe23",
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/tools/percentile-rank-calculator/": {
-    "hash": "835c8e3188726462d4ff010c61c1ecd74ba0586d2dd5d14d637058530e7984b0",
-    "hashVersion": 12,
+    "hash": "32d0e5cabd496c1f0b6f8073e1d59e3bb3d043d5ddc2751f91d8c4a6fbf7ea6b",
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/tools/random-name-picker/": {
-    "hash": "8550e602a1f2ce9bc9c4308bcf068335fd8474ba5d1db24f37822cb1ecd1c600",
-    "hashVersion": 12,
+    "hash": "675a2e6e009e2e0134b96dba9f66e5d1e531480a69d83b9a4c0d33cfdaa5b969",
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/tools/standard-deviation/": {
-    "hash": "0abd9c3125cf9f4d33346a1b6131d64c464a929a51599a3589ae0ee79b2c4e4f",
-    "hashVersion": 12,
+    "hash": "fca86b56183c63456a9fb4559bedd9f6a046e61dbdceaf8973bfca1a7b2fdf2e",
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/tools/t-score-calculator/": {
-    "hash": "c0eadfa1b262a91d09d0d1b73fea1fb8412bffefc8b82c0a2b56e9e14aa4fbba",
-    "hashVersion": 12,
+    "hash": "0f1851bf8a74c69677b03f224cd61373ebee18a052c7731356fa5f25383cc577",
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/tools/teacher-exam-score-converter/": {
-    "hash": "94e95c71e2e3de01d22320a9e9cae88ae59586ade1521cdfa6f49686ba34106a",
-    "hashVersion": 12,
+    "hash": "609b6afbbf7e54d313b2d2a4831d6b5ff8b3d136015a8913053098c3c69fa817",
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/tools/weighted-average-calculator/": {
-    "hash": "085e2a36f68bcfb113825cf9981ddf57c51ca7fe66f742099451898ca9c970a1",
-    "hashVersion": 12,
+    "hash": "5a1f7c49d8941bce8ec15161a78f73c6a596e371a28e82443082f7b8818ab192",
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   },
   "https://funnytools.win/tools/z-score-calculator/": {
-    "hash": "ace50966cee64891d0f232e9ac9d03e42f6276b1348fe9bf81887440228785ba",
-    "hashVersion": 12,
+    "hash": "6f42b42d2adf8e953c784d65125b12206808f015149febf0642faf9f761f7bb4",
+    "hashVersion": 13,
     "lastmod": "2026-11-08"
   }
 }

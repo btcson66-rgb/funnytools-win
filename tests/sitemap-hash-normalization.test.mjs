@@ -130,6 +130,16 @@ test('Amazon affiliate CSP hosts do not change sitemap content hash', () => {
   );
 });
 
+test('Google Funding Choices CSP host does not change sitemap content hash', () => {
+  const page = '<meta http-equiv="Content-Security-Policy" content="script-src self https://*.adtrafficquality.google; frame-src self https://www.google.com">';
+  const consentCsp = '<meta http-equiv="Content-Security-Policy" content="script-src self https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; frame-src self https://www.google.com https://fundingchoicesmessages.google.com">';
+
+  assert.equal(
+    contentHashForPage({ file: fixtureFile, html: consentCsp }),
+    contentHashForPage({ file: fixtureFile, html: page }),
+  );
+});
+
 test('affiliate shelf shell, runtime, and component CSS do not change sitemap content hash', () => {
   const page = '<style>.reader-content{color: black}</style><main><h1>Reader-facing content</h1></main>';
   const affiliatePage = '<style>.reader-content{color: black}.affiliate-shelf[data-astro-cid-test]{display:grid}@media(prefers-reduced-motion:no-preference){.affiliate-shelf[data-astro-cid-test]:not([hidden]){animation:affiliate-shelf-in .32s ease-out both}@keyframes affiliate-shelf-in{0%{opacity:0}to{opacity:1}}}</style><main><h1>Reader-facing content</h1></main><section class="affiliate-shelf" data-affiliate-shelf hidden></section><script src="/support-products.js?v=20260901-affiliate-shelf" defer></script>';
@@ -137,6 +147,19 @@ test('affiliate shelf shell, runtime, and component CSS do not change sitemap co
   assert.equal(
     contentHashForPage({ file: fixtureFile, html: affiliatePage }),
     contentHashForPage({ file: fixtureFile, html: page }),
+  );
+});
+
+test('moving the affiliate shelf to another slot does not change sitemap content hash', () => {
+  // 2026-11-10: the shelf moved from above the share row to the end of the article.
+  const shelf = '<section class="affiliate-shelf" data-affiliate-shelf hidden></section>';
+  const share = '<section class="share-row" data-share-buttons><h2>Share</h2></section>';
+  const before = `<article><section>Tool</section>\n\n    ${shelf}\n\n    ${share} <p>FAQ</p>   </article>`;
+  const after = `<article><section>Tool</section>\n\n    ${share} <p>FAQ</p>\n\n    ${shelf}   </article>`;
+
+  assert.equal(
+    contentHashForPage({ file: fixtureFile, html: after }),
+    contentHashForPage({ file: fixtureFile, html: before }),
   );
 });
 
