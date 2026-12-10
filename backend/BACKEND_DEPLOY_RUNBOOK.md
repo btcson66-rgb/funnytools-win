@@ -60,7 +60,8 @@ pytest 必須全綠。`needs_tesseract` 在沒裝 tesseract 的本機 skip 是�
 ## 2. 部署
 
 ```powershell
-$SHA = git rev-parse --short HEAD
+# 必須是完整 40 字元 SHA：smoke 的 EXPECTED_BUILD_SHA 是全字串比對，短 SHA 會 IDENTITY_MISMATCH
+$SHA = git rev-parse HEAD
 gcloud run deploy funnytools-conversion-api `
   --source .\backend --region asia-east1 --allow-unauthenticated `
   --port 8000 --use-http2 `
