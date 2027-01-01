@@ -1,6 +1,6 @@
 # SEO Collapse Audit
 
-Generated: 2026-12-10T06:30:26.515Z
+Generated: 2027-01-01T07:47:23.944Z
 Mode: local
 
 - Build pages: 513

@@ -194,6 +194,13 @@ test('two pages built from different checkouts hash the same when only unrelated
   );
 });
 
+test('the footer copyright year does not change sitemap content hash, a year in the body does', () => {
+  const page = (body, year) => `<main><p>${body}</p></main><p class="fineprint">&copy; ${year} FunnyTools · v5.160.4</p>`;
+  const hash = (html) => contentHashForPage({ file: fixtureFile, html });
+  assert.equal(hash(page('2026 年', 2026)), hash(page('2026 年', 2027)));
+  assert.notEqual(hash(page('&copy; 2026', 2026)), hash(page('&copy; 2027', 2026)));
+});
+
 test('the date-derived "newest tool" badge does not change sitemap content hash', () => {
   const card = '<div class="tool-card"><a href="/tools/x/">X</a>';
   assert.equal(

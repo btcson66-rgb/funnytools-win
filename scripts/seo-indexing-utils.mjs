@@ -437,6 +437,10 @@ export function stableRenderedHtml(page) {
   // every URL even when that page's meaningful rendered content is unchanged.
   html = html.replace(/(\s\u00b7\s*v)\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?/g, '$1<version>');
 
+  // The footer copyright year comes from the build date. On 2027-01-01 it alone re-dated all 18 URLs and the
+  // collapsed-lastmod guard blocked the release. Pin it to the year of the stored hashes, so no migration is needed.
+  html = html.replace(/(<p\b[^>]*\bclass=["']fineprint["'][^>]*>\s*(?:&copy;|©)\s*)\d{4}\b/gi, (_, prefix) => `${prefix}2026`);
+
   // Tool pages also expose the same release number through WebApplication
   // structured data. A release bump is deployment metadata, not a tool edit.
   html = html.replace(

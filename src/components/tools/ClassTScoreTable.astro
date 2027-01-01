@@ -1,0 +1,137 @@
+---
+/** Whole-class mode of the T-score calculator. Everything runs in the browser; names never leave the page. */
+interface Props { labels: Record<string, string> }
+const { labels } = Astro.props;
+---
+
+<section class="tool-widget card class-t-tool" data-class-t data-labels={JSON.stringify(labels)} aria-labelledby="class-t-heading">
+  <h2 id="class-t-heading">{labels.classHeading}</h2>
+  <p>{labels.classIntro}</p>
+  <label class="class-t-field">
+    <span>{labels.classInput}</span>
+    <textarea data-class-input rows="10" spellcheck="false" autocomplete="off">{labels.classSample}</textarea>
+  </label>
+  <label class="class-t-field">
+    <span>{labels.classSd}</span>
+    <select data-class-sd>
+      <option value="population" selected>{labels.classSdPopulation}</option>
+      <option value="sample">{labels.classSdSample}</option>
+    </select>
+  </label>
+  <div class="actions class-t-actions">
+    <button class="btn" type="button" data-class-run>{labels.classRun}</button>
+    <button class="btn ghost" type="button" data-class-copy>{labels.classCopy}</button>
+    <button class="btn ghost" type="button" data-class-csv>{labels.classCsv}</button>
+  </div>
+  <p class="form-error" data-class-error role="alert" hidden></p>
+  <p data-class-status role="status"></p>
+  <p data-class-skipped hidden></p>
+  <div class="class-t-scroll" data-class-output tabindex="0" role="region" aria-label={labels.classHeading} hidden>
+    <table>
+      <thead><tr><th scope="col">{labels.className}</th><th scope="col">{labels.classScore}</th><th scope="col">{labels.zEquivalent}</th><th scope="col">{labels.result}</th><th scope="col">{labels.classRank}</th><th scope="col">{labels.classPr}</th></tr></thead>
+      <tbody data-class-body></tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .class-t-tool { margin-top: 18px; }
+  .class-t-tool h2 { margin-top: 0; }
+  .class-t-field { display: grid; gap: 6px; margin-top: 14px; }
+  .class-t-field select { min-height: 44px; max-width: 420px; }
+  .class-t-actions { margin-top: 18px; }
+  .class-t-scroll { overflow-x: auto; margin-top: 12px; }
+  .class-t-scroll table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .class-t-scroll th, .class-t-scroll :global(td), .class-t-scroll :global(tbody th) { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  .class-t-scroll thead th:first-child, .class-t-scroll :global(tbody th) { text-align: left; }
+</style>
+
+<script>
+  import { classTScores, csvCell, parseClassScores, spreadsheetText } from '../../lib/classScores';
+
+  document.querySelectorAll('[data-class-t]').forEach((root) => {
+    if (!(root instanceof HTMLElement)) return;
+    const labels = JSON.parse(root.dataset.labels || '{}');
+    const input = root.querySelector('[data-class-input]');
+    const sdKind = root.querySelector('[data-class-sd]');
+    const error = root.querySelector('[data-class-error]');
+    const status = root.querySelector('[data-class-status]');
+    const skippedNote = root.querySelector('[data-class-skipped]');
+    const output = root.querySelector('[data-class-output]');
+    const body = root.querySelector('[data-class-body]');
+    if (!(input instanceof HTMLTextAreaElement) || !(sdKind instanceof HTMLSelectElement) || !(error instanceof HTMLElement)
+      || !(status instanceof HTMLElement) || !(skippedNote instanceof HTMLElement) || !(output instanceof HTMLElement) || !(body instanceof HTMLElement)) return;
+
+    let cells: string[][] = [];
+    const clear = () => {
+      cells = [];
+      body.replaceChildren();
+      output.hidden = true;
+      error.hidden = true;
+      skippedNote.hidden = true;
+      status.textContent = '';
+    };
+
+    const run = () => {
+      clear();
+      const { entries, skipped } = parseClassScores(input.value);
+      if (skipped.length) {
+        skippedNote.textContent = `${labels.classSkipped}${skipped.slice(0, 5).map(({ line, text }) => `${line}「${text.slice(0, 30)}」`).join('、')}${skipped.length > 5 ? `… (${skipped.length})` : ''}`;
+        skippedNote.hidden = false;
+      }
+      const table = classTScores(entries, sdKind.value === 'sample' ? 'sample' : 'population');
+      if (!table) {
+        error.textContent = labels.classInvalid;
+        error.hidden = false;
+        return;
+      }
+      cells = table.rows.map((row, index) => [row.name || String(index + 1), String(row.score), row.z.toFixed(3), row.t.toFixed(2), String(row.rank), row.pr.toFixed(2)]);
+      body.append(...cells.map((row) => {
+        const tr = document.createElement('tr');
+        row.forEach((value, index) => {
+          const cell = document.createElement(index === 0 ? 'th' : 'td');
+          if (index === 0) cell.setAttribute('scope', 'row');
+          cell.textContent = value;
+          tr.append(cell);
+        });
+        return tr;
+      }));
+      output.hidden = false;
+      status.textContent = `${labels.classCount} ${table.n}｜${labels.mean} ${table.mean.toFixed(2)}｜${labels.sd} ${table.sd.toFixed(4)}`;
+    };
+
+    const exportRows = () => {
+      if (!cells.length) run();
+      if (!cells.length) return null;
+      const header = [labels.className, labels.classScore, labels.zEquivalent, labels.result, labels.classRank, labels.classPr];
+      return [header, ...cells.map(([name, ...numbers]) => [spreadsheetText(name), ...numbers])];
+    };
+
+    root.querySelector('[data-class-run]')?.addEventListener('click', run);
+    input.addEventListener('input', clear);
+    sdKind.addEventListener('change', run);
+    root.querySelector('[data-class-copy]')?.addEventListener('click', async () => {
+      const rows = exportRows();
+      if (!rows) return;
+      const text = rows.map((row) => row.join('\t')).join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = labels.classCopied;
+      } catch {
+        window.prompt(labels.classCopy, text);
+      }
+    });
+    root.querySelector('[data-class-csv]')?.addEventListener('click', () => {
+      const rows = exportRows();
+      if (!rows) return;
+      // The BOM makes Excel open the Chinese text as UTF-8.
+      const url = URL.createObjectURL(new Blob([`\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}`], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 't-scores.csv';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    run();
+  });
+</script>

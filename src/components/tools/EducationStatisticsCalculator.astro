@@ -1,4 +1,6 @@
 ---
+import ClassTScoreTable from './ClassTScoreTable.astro';
+
 interface Props {
   labels: Record<string, string>;
   slug: string;
@@ -103,7 +105,7 @@ const fields = simpleFields[slug] ?? [];
   {slug === 'teacher-exam-score-converter' && <p class="form-error" data-warning role="status" hidden></p>}
   <div class="resultbox stat-results" data-results aria-live="polite" hidden></div>
   {slug === 'teacher-exam-score-converter' && <span class="toast" role="status" aria-live="polite" hidden>{labels.copied}</span>}
-</section>
+</section>{slug === 't-score-calculator' && labels.classHeading && <ClassTScoreTable labels={labels} />}
 
 <style>
   .stat-form-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }

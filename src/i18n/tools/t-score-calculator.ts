@@ -1,5 +1,6 @@
 import type { Locale } from '../../config/site';
 import type { ToolContent } from './_types';
+import { classTScores } from '../../lib/classScores';
 import { normalCdf } from '../../lib/educationStats';
 
 // The T -> PR table is generated with the same normalCdf() the calculator uses,
@@ -10,16 +11,21 @@ const prTableRows = TABLE_T_VALUES.map((t) => {
   return [`T = ${t}`, z.toFixed(1), (100 * normalCdf(z)).toFixed(2)];
 });
 
+// Same ten scores as the Excel STDEV.P example, so the two sections can be checked against each other.
+const CLASS_SAMPLE = [52, 58, 61, 65, 68, 70, 72, 75, 80, 89];
+const classSampleRows = (classTScores(CLASS_SAMPLE.map((score) => ({ name: '', score })))?.rows ?? [])
+  .map((row) => [String(row.score), row.z.toFixed(3), row.t.toFixed(2), String(row.rank), row.pr.toFixed(2)]);
+
 const CHECKED = '查核日期 2026-10-16';
 const CHECKED_NOW = '查核日期 2026-10-17';
 
 export default {
   zh: {
     name: 'T 分數計算器',
-    short: '輸入原始分數、平均數與標準差，算出 Z 分數、T 分數（T＝50＋10z）與常態假設下的近似 PR。',
-    long: '預設值就是下方第一個算例：段考 82 分、全班平均 70、標準差 10，按下計算會得到 z＝1.2、T＝62。已經有 Z 分數的話，直接填在最後一格即可。',
+    short: '輸入原始分數、平均數與標準差，算出 Z 分數、T 分數（T＝50＋10z）與近似 PR；也可以貼上全班成績，一次算出每個人的 T 分數、名次與班級 PR。',
+    long: '預設值就是下方第一個算例：段考 82 分、全班平均 70、標準差 10，按下計算會得到 z＝1.2、T＝62。已經有 Z 分數的話，直接填在最後一格即可。老師手上只有成績、還沒算平均與標準差時，用下方的全班模式。',
     seoTitle: 'T分數計算機｜T分數怎麼算？T=50+10z 公式與換PR對照表',
-    seoDescription: 'T分數計算機：輸入原始分數、平均與標準差，用 T=50+10z 算出 T分數，附怎麼看、T分數換PR對照表與 Excel 公式。',
+    seoDescription: 'T分數計算機：輸入原始分數、平均與標準差，用 T=50+10z 算出 T分數，也能貼上全班成績一次換算，附T分數換PR對照表與 Excel 公式。',
     keywords: ['T分數計算機', 'T分數', 'T分數怎麼算', 'T分數計算', 'T分數 PR 換算', 'T分數 excel', '原始分數換算 T分數'],
     contentSections: [
       {
@@ -48,6 +54,25 @@ export default {
           href: '/tools/z-score-calculator/',
           suffix: '。',
         },
+      },
+      {
+        heading: '全班一次算 T 分數：從 Excel 貼上成績',
+        paragraphs: [
+          '在 Excel 或 Google 試算表選取「姓名、分數」兩欄（只選分數一欄也可以）複製，貼進上方的全班模式，工具會自己算出平均數與標準差，再列出每位同學的 Z 分數、T 分數、名次與班級 PR。每行讀最後一格當分數，前面的座號與姓名當名稱；標題列、缺考或空白分數會跳過並列出來，不會當成 0 分。',
+          '下表是 10 位同學的示範成績（平均 69、母體標準差 10.2859），與上方工具的預設資料、下方 Excel 段落的例子相同。',
+        ],
+        table: {
+          caption: '10 位同學的全班 T 分數（標準差採母體版本）',
+          headers: ['原始分數', 'Z 分數', 'T 分數', '名次', '班級 PR'],
+          rows: classSampleRows,
+          note: '班級 PR 用中點法由實際名次算出：100×（低於該分數的人數＋同分人數的一半）÷全班人數，不需要常態假設。',
+        },
+        items: [
+          '班級 PR 和單人模式的「近似 PR」不同：80 分在這班的班級 PR 是 85，用 T＝60.69 套常態分配則約 85.76。一個來自實際名次，一個來自常態假設，報告時要寫明用哪一種。',
+          '同分的人名次相同，下一位會跳號；例如兩人並列第 2，下一位是第 4。',
+          '全班分數都一樣時標準差是 0，T 分數無法計算。',
+          '姓名與成績只在你的瀏覽器裡計算，不會上傳；下載的 CSV 也是在本機產生。',
+        ],
       },
       {
         heading: 'T 分數怎麼看',
@@ -145,6 +170,7 @@ export default {
       '填入原始分數 X，以及同一團體的平均數 M 與標準差 SD。',
       '按下「計算 T 分數」，看 Z 分數、T 分數與常態假設下的近似 PR。',
       '已經有 Z 分數時，直接填在最後一格，上面三格會被忽略。',
+      '要換算整班：把姓名與分數貼進全班模式，選母體或樣本標準差，再複製表格或下載 CSV。',
       '正式報告請回到測驗手冊或成績單，確認採用的常模與換算方式。',
     ],
     examples: [
@@ -209,6 +235,24 @@ export default {
       belowMean: '低於平均',
       atMean: '等於平均',
       invalid: '請輸入有效數字，且標準差必須大於 0；若填了 Z 分數欄，它必須是有效數字。',
+      classHeading: '全班模式：貼上成績，一次算出每個人的 T 分數',
+      classIntro: '不用先算平均與標準差。從 Excel 複製「姓名、分數」兩欄貼上即可，只貼分數也行。',
+      classInput: '全班成績（每行一位，最後一格是分數）',
+      classSample: CLASS_SAMPLE.join('\n'),
+      classSd: '標準差版本',
+      classSdPopulation: '母體（全班就是比較的對象，STDEV.P）',
+      classSdSample: '樣本（把這班當抽樣，STDEV.S）',
+      classRun: '計算全班 T 分數',
+      classCopy: '複製表格',
+      classCsv: '下載 CSV',
+      classCopied: '已複製，可直接貼回 Excel。',
+      classInvalid: '至少需要兩個分數，而且不能全部相同（標準差會是 0）。',
+      classSkipped: '沒有讀到分數、已跳過的行：第 ',
+      className: '姓名／序號',
+      classScore: '原始分數',
+      classRank: '名次',
+      classPr: '班級 PR',
+      classCount: '人數',
     },
     disclaimer: '本工具供教學與初步估算，不取代正式統計軟體或專業判斷。正式成績或測驗報告請以測驗手冊、成績單或主辦單位公告為準。',
     privacyNote: '所有輸入與計算都在你的瀏覽器內完成，不會上傳到 FunnyTools。',

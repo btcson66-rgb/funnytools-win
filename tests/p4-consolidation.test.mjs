@@ -35,7 +35,7 @@ test('T score page: the worked examples and rounding figures merged from the gui
   for (const text of ['算例四', 'T＝50＋10×0.6667＝56.67', '先把 z 四捨五入到一位小數 0.7，T 會變成 57', '完整計算是 64.67', 'T 分數是跟誰比：班級、全校還是全國', 'T 分數要算到小數第幾位', '閱讀與數學的 T 分數是設計成', '平均 T 分數是 51', 'nces.ed.gov/pubs2002/kindergarten/21.asp', '查核日期 2026-10-17']) {
     assert.ok(page.includes(text), text);
   }
-  assert.match(page, /最後審核：<time datetime="2026-10-17">2026-10-17<\/time>/);
+  assert.match(page, /最後審核：<time datetime="2027-01-01">2027-01-01<\/time>/);
   assert.ok(page.includes('href="/tools/teacher-exam-score-converter/"'));
 });
 
